@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohamed Ameen & Jesima Yasmine – Wedding Invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose:       #c8576a;
+    --rose-light: #e8a0ac;
+    --rose-pale:  #f7e8eb;
+    --rose-deep:  #a03a4e;
+    --cream:      #fdf8f5;
+    --gold:       #c9a84c;
+    --dark:       #2c1a1e;
+    --gray:       #7a6570;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family:'Cormorant Garamond', serif;
+    background:var(--cream);
+    color:var(--dark);
+    overflow-x:hidden;
+  }
+
+  /* ══════════════════════════════
+     ENVELOPE SCREEN
+  ══════════════════════════════ */
+  #envelope-screen {
+    position:fixed; inset:0; z-index:999;
+    background:linear-gradient(160deg,#f2c4ce 0%,#e8a0ac 40%,#c8576a 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  #envelope-screen.hide { opacity:0; transform:scale(1.1); pointer-events:none; }
+
+  .env-text {
+    font-family:'Great Vibes',cursive;
+    font-size:clamp(1.8rem,6vw,2.8rem);
+    color:#fff; margin-bottom:2rem;
+    text-shadow:0 2px 8px rgba(0,0,0,.15);
+    animation:floatIn 1s ease both;
+  }
+  .seal-btn {
+    width:120px; height:120px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#d4738a,#a03a4e);
+    border:3px solid rgba(255,255,255,.4); cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 8px 32px rgba(0,0,0,.25),inset 0 2px 8px rgba(255,255,255,.2);
+    animation:floatIn 1.2s ease both, pulse 2.5s ease-in-out infinite;
+    transition:transform .2s;
+  }
+  .seal-btn:hover { transform:scale(1.06); }
+  .seal-btn svg  { width:40px; height:40px; fill:#fff; margin-bottom:4px; }
+  .seal-btn span { color:#fff; font-family:'Montserrat',sans-serif; font-size:.6rem; letter-spacing:2px; font-weight:500; }
+  .env-hint {
+    margin-top:1.2rem; font-family:'Great Vibes',cursive;
+    color:rgba(255,255,255,.75); font-size:1.1rem;
+    animation:floatIn 1.5s ease both;
+  }
+
+  #confetti-canvas { position:fixed; inset:0; pointer-events:none; z-index:998; display:none; }
+
+ `  /* ══════════════════════════════
+     HERO  — names on ONE line each
+  ══════════════════════════════ */
+  #hero {
+    position:relative; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    overflow:hidden;
+    background:linear-gradient(170deg,#f7e8eb 0%,#fdf8f5 60%,#f2e0e5 100%);
+    padding:3rem 1.5rem;
+  }
+  .hero-particles { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .particle {
+    position:absolute; border-radius:50%;
+    background:var(--rose-light); opacity:.25;
+    animation:drift linear infinite;
+  }
+  .bismillah {
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(.9rem,3vw,1.2rem);
+    color:var(--rose); letter-spacing:3px;
+    text-transform:uppercase; margin-bottom:2rem;
+    opacity:.85; font-style:italic; text-align:center;
+    position:relative; z-index:2;
+  }
+  .hero-names {
+    text-align:center; position:relative; z-index:2;
+    width:100%; max-width:95vw;
+  }
+  /* SINGLE LINE per name — shrink font until it fits */
+  .hero-names .name {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(1.4rem,8.5vw,4.5rem);
+    color:var(--dark);
+    display:block;
+    white-space:nowrap;           /* forces one line */
+    overflow:hidden;
+    animation:nameReveal 1s ease both;
+  }
+  .hero-names .name:last-child { animation-delay:.2s; }
+  .hero-names .amp {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(2.6rem,5vw,2rem);
+    color:var(--rose); display:block;
+    margin:.25rem 0;
+    animation:nameReveal 1.2s ease both;
+  }
+
+  /* divider ♥ */
+  .divider {
+    display:flex; align-items:center; gap:12px;
+    margin:1.5rem auto; width:min(300px,80vw);
+    position:relative; z-index:2;
+  }
+  .divider-line  { flex:1; height:1px; background:var(--rose-light); }
+  .divider-heart { color:var(--rose); font-size:.8rem; }
+
+  .hero-scroll {
+    position:absolute; bottom:2rem;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    font-family:'Montserrat',sans-serif; font-size:.6rem; letter-spacing:3px;
+    color:var(--gray); animation:bounce 2s ease-in-out infinite;
+  }
+  .hero-scroll svg { width:16px; height:16px; stroke:var(--gray); fill:none; }
+
+  /* ══════════════════════════════
+     SECTIONS (shared)
+  ══════════════════════════════ */
+  .sec {
+    padding:clamp(2.5rem,7vw,5rem) clamp(1.5rem,5vw,3rem);
+    max-width:700px; margin:0 auto;
+  }
+  .sec-pink {
+    background:var(--rose-pale);
+  }
+  .sec-pink .sec { /* inner wrapper inside pink strip */ }
+
+  .section-icon  { font-size:1.8rem; display:block; text-align:center; margin-bottom:.5rem; }
+  .section-title {
+    font-family:'Great Vibes',cursive;
+    font-size:clamp(2rem,7vw,3rem);
+    color:var(--rose); text-align:center; display:block; margin-bottom:.3rem;
+  }
+  .section-body {
+    text-align:center; font-size:clamp(1rem,3.5vw,1.15rem);
+    line-height:1.9; color:var(--gray); font-style:italic;
+  }
+
+  /* wave ornament */
+  .wave { text-align:center; margin:1.4rem 0; opacity:.5; }
+  .wave svg { width:100%; max-width:340px; height:24px; stroke:var(--rose); fill:none; stroke-width:1.2; }
+
+  /* ══════════════════════════════
+     SCRATCH TO REVEAL
+  ══════════════════════════════ */
+  .scratch-wrap {
+    position:relative;
+    width:min(360px,90vw); height:190px;
+    margin:2rem auto; border-radius:16px; overflow:hidden;
+  }
+  .scratch-hidden {
+    position:absolute; inset:0; background:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:1.5rem; text-align:center;
+  }
+  .si-label { font-family:'Great Vibes',cursive; font-size:1.5rem; color:var(--rose); }
+  .si-date  { font-size:1.6rem; font-weight:600; color:var(--dark); margin:.3rem 0; }
+  .si-day   { color:var(--rose); font-size:1rem; }
+  .si-time  { color:var(--gray); font-size:1rem; margin-top:.25rem; font-weight:600; }
+  #scratch-canvas { position:absolute; inset:0; border-radius:16px; cursor:crosshair; touch-action:none; }
+
+  /* ══════════════════════════════
+     EVENTS
+  ══════════════════════════════ */
+  .events-grid { display:flex; flex-direction:column; gap:1.5rem; margin:2rem 0; }
+  .event-card {
+    background:#fff; border-radius:16px; padding:1.8rem;
+    box-shadow:0 2px 16px rgba(200,87,106,.08);
+    border-left:4px solid var(--rose);
+  }
+  .event-name { font-family:'Great Vibes',cursive; font-size:2rem; color:var(--rose); }
+  .event-date { font-size:1.1rem; font-weight:600; color:var(--dark); margin-top:.3rem; }
+  .event-time { color:var(--gray); font-size:.95rem; margin-top:.1rem; }
+
+  /* ══════════════════════════════
+     VENUE
+  ══════════════════════════════ */
+  .venue-illustration { text-align:center; margin:1.5rem 0; opacity:.22; color:var(--rose); }
+  .venue-illustration svg { width:min(300px,90%); height:auto; }
+  .venue-name { font-size:1.5rem; font-weight:600; text-align:center; color:var(--dark); }
+  .venue-sub  { text-align:center; color:var(--gray); margin-top:.3rem; font-style:italic; }
+  .map-btn {
+    display:block; margin:1.8rem auto 0;
+    background:var(--rose); color:#fff; border:none; border-radius:40px;
+    padding:.9rem 2.4rem;
+    font-family:'Cormorant Garamond',serif; font-size:1.1rem;
+    cursor:pointer; text-decoration:none; text-align:center; width:fit-content;
+    transition:background .2s,transform .2s;
+    box-shadow:0 4px 16px rgba(200,87,106,.3);
+  }
+  .map-btn:hover { background:var(--rose-deep); transform:translateY(-2px); }
+
+  /* ══════════════════════════════
+     COUNTDOWN
+  ══════════════════════════════ */
+  .countdown-wrap { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin:2rem 0; }
+  .cd-box {
+    background:#fff; border-radius:16px; padding:1.2rem 1rem;
+    min-width:72px; text-align:center;
+    box-shadow:0 2px 12px rgba(200,87,106,.1);
+  }
+  .cd-num   { font-family:'Cormorant Garamond',serif; font-size:2.2rem; font-weight:600; color:var(--dark); display:block; line-height:1; }
+  .cd-label { font-family:'Montserrat',sans-serif; font-size:.55rem; letter-spacing:2px; color:var(--gray); margin-top:.3rem; display:block; }
+
+   /* ══════════════════════════════
+     CLOSING
+  ══════════════════════════════ */
+  .closing {
+    background:var(--rose-pale); text-align:center;
+    padding:clamp(3rem,8vw,5rem) 2rem;
+  }
+  .closing-msg   { font-family:'Great Vibes',cursive; font-size:clamp(2rem,8vw,3.5rem); color:var(--rose); line-height:1.3; }
+  .closing-names { font-family:'Cormorant Garamond',serif; font-size:1.4rem; color:var(--gray); margin-top:1rem; font-style:italic; }
+
+  .footer { text-align:center; padding:1.5rem; font-family:'Montserrat',sans-serif; font-size:.65rem; color:var(--rose-light); letter-spacing:1px; }
+
+  /* ══════════════════════════════
+     ANIMATIONS
+  ══════════════════════════════ */
+  @keyframes floatIn    { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+  @keyframes nameReveal { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none} }
+  @keyframes bounce     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+  @keyframes pulse      { 0%,100%{box-shadow:0 8px 32px rgba(0,0,0,.25),0 0 0 0 rgba(200,87,106,.4)} 50%{box-shadow:0 8px 32px rgba(0,0,0,.25),0 0 0 12px rgba(200,87,106,0)} }
+  @keyframes drift      { 0%{transform:translateY(100vh) rotate(0);opacity:0} 10%{opacity:.25} 90%{opacity:.25} 100%{transform:translateY(-100px) rotate(360deg);opacity:0} }
+
+  .reveal { opacity:0; transform:translateY(30px); transition:opacity .7s ease,transform .7s ease; }
+  .reveal.visible { opacity:1; transform:none; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     ENVELOPE SCREEN
+════════════════════════════════════════ -->
+<div id="envelope-screen">
+  <p class="env-text">You're Invited</p>
+  <button class="seal-btn" onclick="openInvite()">
+    <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <span>TAP TO OPEN</span>
+  </button>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- sound -->
+<button id="sound-btn" onclick="toggleSound()" title="Toggle Music">
+  <svg viewBox="0 0 24 24" stroke-width="1.5">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+    <path id="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+  </svg>
+</button>
+<audio id="bg-music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" type="audio/mpeg">
+</audio>
+
+
+<!-- ════════════════════════════════════════
+  1. HERO  — names on one line each
+════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-particles" id="particles"></div>
+
+  <p class="bismillah">In the Name of Allah</p>
+
+  <div class="hero-names">
+    <span class="name">Mohamed Ameen</span>
+    <span class="amp">&</span>
+    <span class="name">Jesima Yasmine</span>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-heart">♥</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>SCROLL</span>
+    <svg viewBox="0 0 24 24" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════
+  2. INTRO TEXT
+════════════════════════════════════════ -->
+<div class="reveal">
+  <div class="sec">
+    <div class="wave">
+      <svg viewBox="0 0 340 24">
+        <path d="M0,12 C40,0 80,24 120,12 C160,0 200,24 240,12 C280,0 320,24 340,12" stroke-dasharray="4 3"/>
+        <circle cx="60"  cy="6"  r="2" fill="#c8576a" opacity=".5"/>
+        <circle cx="170" cy="18" r="2" fill="#c8576a" opacity=".5"/>
+        <circle cx="280" cy="8"  r="2" fill="#c8576a" opacity=".5"/>
+      </svg>
+    </div>
+    <p class="section-body">
+      With hearts full of love and joy, we warmly invite you to share in the celebration of our union.
+      Your presence would mean the world to us as we begin this beautiful journey together.
+    </p>
+    <div class="wave">
+      <svg viewBox="0 0 340 24">
+        <path d="M0,12 C40,24 80,0 120,12 C160,24 200,0 240,12 C280,24 320,0 340,12" stroke-dasharray="4 3"/>
+        <circle cx="90"  cy="18" r="2" fill="#c8576a" opacity=".5"/>
+        <circle cx="200" cy="6"  r="2" fill="#c8576a" opacity=".5"/>
+        <circle cx="310" cy="16" r="2" fill="#c8576a" opacity=".5"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+  3. SCRATCH TO REVEAL
+════════════════════════════════════════ -->
+<div class="sec-pink reveal">
+  <div class="sec" style="text-align:center;">
+    <span class="section-title">Scratch to Reveal</span>
+    <div class="divider"><div class="divider-line"></div><span class="divider-heart">♥</span><div class="divider-line"></div></div>
+
+    <div class="scratch-wrap">
+      <div class="scratch-hidden">
+        <span class="si-label">You're Invited!</span>
+        <div class="si-date">August 17, 2026</div>
+        <div class="si-day">Monday</div>
+        <div class="si-time">11:00 am – 12:00 pm</div>
+      </div>
+      <canvas id="scratch-canvas"></canvas>
+    </div>
+
+    <p style="color:var(--gray);font-size:.85rem;margin-top:.6rem;font-style:italic;">✨ Scratch with your finger to reveal</p>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+  4. OUR CELEBRATIONS
+════════════════════════════════════════ -->
+<div class="reveal">
+  <div class="sec">
+    <span class="section-icon">🎉</span>
+    <span class="section-title">Our Celebrations</span>
+    <div class="divider"><div class="divider-line"></div><span class="divider-heart">♥</span><div class="divider-line"></div></div>
+
+    <div class="events-grid">
+      <div class="event-card">
+        <div class="event-name">Mehndi Ceremony</div>
+        <div class="event-date">Sunday, 16 August 2026</div>
+        <div class="event-time">🌙 07:00 pm – 09:00 pm</div>
+      </div>
+      <div class="event-card">
+        <div class="event-name">Nikah</div>
+        <div class="event-date">Monday, 17 August 2026</div>
+        <div class="event-time">☀️ 11:00 am – 12:00 pm</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+  5. VENUE
+════════════════════════════════════════ -->
+<div class="sec-pink reveal">
+  <div class="sec">
+    <span class="section-icon">📍</span>
+    <span class="section-title">Venue</span>
+    <div class="divider"><div class="divider-line"></div><span class="divider-heart">♥</span><div class="divider-line"></div></div>
+
+    <div class="venue-illustration">
+      <svg viewBox="0 0 300 120" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="10"  y="60" width="280" height="60" rx="2"/>
+        <rect x="110" y="70" width="80"  height="50" rx="2"/>
+        <path d="M110 70 Q150 40 190 70"/>
+        <rect x="30"  y="70" width="60"  height="50" rx="2"/>
+        <path d="M30 70 Q60 50 90 70"/>
+        <rect x="210" y="70" width="60"  height="50" rx="2"/>
+        <path d="M210 70 Q240 50 270 70"/>
+        <circle cx="150" cy="55" r="6"/>
+        <line x1="140" y1="60" x2="160" y2="60"/>
+      </svg>
+    </div>
+
+    <p class="venue-name">AP SHA Mahal</p>
+    <a class="map-btn" href="https://www.google.com/maps/place/AP+SHA+MAHAL/@9.5273694,78.6064509,17z/data=!3m1!4b1!4m6!3m5!1s0x3b0109d5651485a9:0xe5b70ea327728710!8m2!3d9.5273694!4d78.6064509!16s%2Fg%2F11ty025057?entry=ttu&g_ep=EgoyMDI2MDUxMy4wIKXMDSoASAFQAw%3D%3D" target="_blank">📍 View on Google Maps</a>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+  6. COUNTDOWN
+════════════════════════════════════════ -->
+<div class="reveal">
+  <div class="sec" style="text-align:center;">
+    <span class="section-title">Counting Down to Forever</span>
+    <div class="divider"><div class="divider-line"></div><span class="divider-heart">♥</span><div class="divider-line"></div></div>
+    <div class="countdown-wrap" id="countdown"></div>
+  </div>
+</div>
+
+
+
+<!-- ════════════════════════════════════════
+  8. CLOSING  (unchanged)
+════════════════════════════════════════ -->
+<div class="closing reveal">
+  <div class="wave">
+    <svg viewBox="0 0 340 24"><path d="M0,12 C40,0 80,24 120,12 C160,0 200,24 240,12 C280,0 320,24 340,12" stroke="#c8576a" stroke-dasharray="4 3" fill="none" stroke-width="1.2"/></svg>
+  </div>
+  <p class="closing-msg">We can't wait to<br>celebrate with you!</p>
+  <p class="closing-names">Mohamed Ameen & Jesima Yasmine</p>
+  <div class="wave" style="margin-top:1.5rem;">
+    <svg viewBox="0 0 340 24"><path d="M0,12 C40,24 80,0 120,12 C160,24 200,0 240,12 C280,24 320,0 340,12" stroke="#c8576a" stroke-dasharray="4 3" fill="none" stroke-width="1.2"/></svg>
+  </div>
+</div>
+
+<div class="footer">
+  <p>Mohamed Ameen & Jesima Yasmine &nbsp;•&nbsp; August 2026</p>
+  <p style="margin-top:4px;">With Love ♥</p>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════ -->
+<script>
+
+/* ── ENVELOPE ── */
+function openInvite() {
+  document.getElementById('envelope-screen').classList.add('hide');
+  setTimeout(() => document.getElementById('envelope-screen').style.display = 'none', 800);
+  launchConfetti();
+  setTimeout(stopConfetti, 4500);
+}
+
+/* ── FLOATING PARTICLES ── */
+(function(){
+  const c = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const s = Math.random() * 10 + 4;
+    p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;` +
+                      `animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;`;
+    c.appendChild(p);
+  }
+})();
+
+/* ── CONFETTI ── */
+let confettiAnim;
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx    = canvas.getContext('2d');
+  const colors = ['#c8576a','#e8a0ac','#f7e8eb','#c9a84c','#5a8fd6','#7c4dcc','#2ecc71'];
+  const pieces = Array.from({length:130}, () => ({
+    x: Math.random() * canvas.width, y: -20,
+    r: Math.random() * 6 + 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    vx: (Math.random() - .5) * 4, vy: Math.random() * 4 + 2,
+    rot: Math.random() * 360, vr: (Math.random() - .5) * 6,
+    shape: Math.random() > .5 ? 'circle' : 'rect'
+  }));
+  (function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'circle') { ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.fill(); }
+      else { ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r); }
+      ctx.restore();
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    });
+    confettiAnim = requestAnimationFrame(draw);
+  })();
+}
+function stopConfetti() {
+  cancelAnimationFrame(confettiAnim);
+  const c = document.getElementById('confetti-canvas');
+  c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  c.style.display = 'none';
+}
+
+/* ── COUNTDOWN to 17 Aug 2026 11:00 AM ── */
+function updateCountdown() {
+  const target = new Date('2026-08-17T11:00:00');
+  let diff = target - new Date();
+  if (diff < 0) diff = 0;
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000)  / 60000);
+  const s = Math.floor((diff % 60000)    / 1000);
+  document.getElementById('countdown').innerHTML =
+    ['DAYS','HOURS','MINUTES','SECONDS'].map((u,i) => {
+      const v = [d,h,m,s][i];
+      return `<div class="cd-box">
+                <span class="cd-num">${String(v).padStart(2,'0')}</span>
+                <span class="cd-label">${u}</span>
+              </div>`;
+    }).join('');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/* ── SCRATCH CANVAS ── */
+(function(){
+  const canvas = document.getElementById('scratch-canvas');
+  const wrap   = canvas.parentElement;
+  canvas.width  = wrap.offsetWidth;
+  canvas.height = wrap.offsetHeight;
+  const ctx  = canvas.getContext('2d');
+
+  // gold gradient cover
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  grad.addColorStop(0,   '#c9a84c');
+  grad.addColorStop(.5,  '#e8d5a3');
+  grad.addColorStop(1,   '#b8960c');
+  ctx.fillStyle = grad;
+  if (ctx.roundRect) ctx.roundRect(0, 0, canvas.width, canvas.height, 16);
+  else               ctx.rect(0, 0, canvas.width, canvas.height);
+  ctx.fill();
+
+  // hint text on cover
+  ctx.fillStyle  = 'rgba(255,255,255,.65)';
+  ctx.font       = `${Math.min(15, canvas.width/22)}px Cormorant Garamond, serif`;
+  ctx.textAlign  = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('✦  Scratch to Reveal  ✦', canvas.width / 2, canvas.height / 2);
+
+  ctx.globalCompositeOperation = 'destination-out';
+  let drawing = false;
+
+  function scratch(x, y) {
+    ctx.beginPath();
+    ctx.arc(x, y, 28, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return e.touches
+      ? { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top }
+      : { x: e.clientX - r.left,            y: e.clientY - r.top };
+  }
+  canvas.addEventListener('mousedown',  e => { drawing = true;  const p = pos(e); scratch(p.x, p.y); });
+  canvas.addEventListener('mousemove',  e => { if (!drawing) return; const p = pos(e); scratch(p.x, p.y); });
+  canvas.addEventListener('mouseup',    () => drawing = false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true;  const p = pos(e); scratch(p.x, p.y); }, {passive:false});
+  canvas.addEventListener('touchmove',  e => { e.preventDefault(); if (!drawing) return; const p = pos(e); scratch(p.x, p.y); }, {passive:false});
+  canvas.addEventListener('touchend',   () => drawing = false);
+})();
+
+/* ── SOUND TOGGLE ── */
+let soundOn = false;
+function toggleSound() {
+  const audio = document.getElementById('bg-music');
+  soundOn = !soundOn;
+  soundOn ? audio.play().catch(()=>{}) : audio.pause();
+  document.getElementById('sound-waves').style.opacity = soundOn ? '1' : '0.2';
+}
+
+
+/* ── SCROLL REVEAL ── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+</script>
+</body>
+</html>
